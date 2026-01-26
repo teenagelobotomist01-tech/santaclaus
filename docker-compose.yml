@@ -1,0 +1,42 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: monkey-user
+      POSTGRES_PASSWORD: 98RajxnYEsgRgk3qfc1R
+      POSTGRES_DB: monkey-db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - mymonkey-net
+
+  web:
+    build: .
+    environment:
+      RAILS_ENV: production
+      DATABASE_URL: postgres://monkey-user:98RajxnYEsgRgk3qfc1R@db:5432/monkey-db
+      SECRET_KEY_BASE: changeme_secret
+    depends_on:
+      - db
+    networks:
+      - mymonkey-net
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - web
+    networks:
+      - mymonkey-net
+
+networks:
+  mymonkey-net:
+
+volumes:
+  db_data:
+
